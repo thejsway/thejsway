@@ -95,9 +95,9 @@ document.getElementById("myButton").addEventListener("click", e => {
 
 ### Key presses
 
-The most common solution for reacting to key presses on a keyboard involves handling `keydown` and `keyup` events that happen on a web page (the DOM `body` element, which corresponds to the global variable called `document` in JavaScript).
+You can listen for `keydown` and `keyup` events on `document` to detect when a user presses and releases a key.
 
-The following example shows in the console the character associated to a pressed key. The string value of the key is given by the `key` property of the `Event` object associated to the event.
+The `key` property of a keyboard event tells you which character or action the key represents. For example, pressing Enter gives you the string `"Enter"`.
 
 ```js
 // Show the pressed key
@@ -108,26 +108,31 @@ document.addEventListener("keyup", e => {
 
 ![Execution result](images/chapter16-03.png)
 
-To manage the press and release of any key, you'll use both `keydown` and `keyup` events. In the following example, we output the event type and the key's code, using the `type` and `keyCode` properties of the `Event` object.
+What if you want to know which physical key the user pressed? The `code` property identifies the key by its position on the keyboard. Try logging both properties as you press and release a key.
 
 ```js
 // Show information on a keyboard event
 const keyboardInfo = e => {
-  console.log(`Keyboard event: ${e.type}, key: ${e.keyCode}`);
+  console.log(`${e.type}, key: ${e.key}, code: ${e.code}`);
 };
 
-// Integrate this function into key press and release:
+// Use the same listener for both events
 document.addEventListener("keydown", keyboardInfo);
 document.addEventListener("keyup", keyboardInfo);
 ```
 
-![Execution result](images/chapter16-04.png)
+On a US keyboard with Caps Lock off, tap the A key without holding Shift. You should see the following lines.
 
-This result demonstrates that the launch order of keyboard-related events is as expected: `keydown` -> `keyup`.
+```text
+keydown, key: a, code: KeyA
+keyup, key: a, code: KeyA
+```
+
+Now hold Shift while you tap A. Look at the two lines for `KeyA`. The `key` value changes to `A`, while `code` stays the same.
 
 !!! note
 
-    The `keydown` event is fired several times when a key is kept pressed.
+    Holding down a key can produce repeated `keydown` events before a single `keyup` event.
 
 ### Mouse clicks
 
@@ -289,7 +294,7 @@ Now clicking on the links shows a dialog instead of navigating to its target.
 
 * Numerous types of events can be handled. Each event type is associated with an `Event` object that contains properties giving information about the event.
 
-* `keypress`, `keydown` and `keyup` events let you react to keyboard-related events.
+* Use `keydown` and `keyup` to detect key presses and releases. `key` gives the interpreted value and `code` identifies the physical key.
 
 * `click`, `mousedown` and `mouseup` events let you react to mouse-related events.
 
