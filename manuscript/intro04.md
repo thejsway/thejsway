@@ -33,15 +33,19 @@ For chapters 1 to 23, you'll need a **front-end** coding playground able to unde
 
     If you choose to use CodePen, you really should start by visiting [Welcome to CodePen](https://codepen.io/hello/). It introduces the platform in a very friendly way and gives you everything you need to get started.
 
-Starting with chapter 24, a **back-end** playground will be necessary to create [Node.js](https://nodejs.org) applications.
+Starting with chapter 24, choose an online environment that can run [Node.js](https://nodejs.org) applications, or follow the local setup instructions below.
 
 !!! info "What is Node.js?"
 
     Node.js (or simply Node) is a platform for running JavaScript code outside the browser. We'll cover this topic in detail in the third part of this book.
 
-A prominent choice for tinkering with Node.js online is [Glitch](https://glitch.com), a platform for quickly building Node-based web applications. Glitch emulates a local Node setup and automates things like code execution, package management, hosting and deployment. You can also remix (clone) any Glitch app to personalize it for your needs. You can learn more about Glitch [here](https://glitch.com/about/) and start by remixing [this project](https://glitch.com/edit/#!/thejsway-starterapp).
+One online option is [Replit](https://replit.com). See the [Replit documentation](https://docs.replit.com/) for help getting started.
 
-Another valuable option is [Replit](https://replit.com), an online coding environment with which you can create front-end and back-end applications with JavaScript (among many other platforms). The Replit [documentation](https://docs.replit.com/) is a good place to start.
+To check your setup, run the following line in a Node.js project. You should see a version number starting with `v`. If you see `process is not defined`, check whether you ran the code in a browser console instead.
+
+```js
+console.log(process.version);
+```
 
 ## Solution 2: using a local development environment
 
