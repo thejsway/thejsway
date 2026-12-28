@@ -232,12 +232,12 @@ const traveler = {
       year: 2022
     },
     {
-      model: "Ireland",
-      color: 2021
+      name: "Ireland",
+      year: 2021
     },
     {
-      model: "USA",
-      color: 2021
+      name: "USA",
+      year: 2021
     }
   ]
 };
