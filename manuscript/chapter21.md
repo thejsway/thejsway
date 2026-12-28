@@ -13,11 +13,11 @@ The standard way to send asynchronous HTTP requests in JavaScript is to use the 
 ```js
 // Sends an asynchronous HTTP request to the target url
 fetch(url)
-  .then(() => {
-    // Code called in the future when the request ends successfully
+  .then(response => {
+    // Inspect the response here, including its HTTP status
   })
   .catch(() => {
-    // Code called in the future when an errors occurs during the request
+    // Handle a rejected request or an error thrown in the previous handler
   });
 ```
 
@@ -68,7 +68,7 @@ fetch(
 
 ![Execution result](images/chapter21-01.png)
 
-The result of the asynchronous HTTP request created by `fetch()` comes under the the form of a `Response` object. This object has several methods to deal with the response of the HTTP call. The `text()` method used in this example reads the response's text content and returns another promise. Its result is managed by the second `then()` method, which simply displays the file's textual content in the console.
+When `fetch()` receives a response, its promise fulfills with a `Response` object. The `text()` method reads the response body and returns another promise. The second `then()` handler displays the resulting string in the console.
 
 !!! note
 
@@ -76,16 +76,27 @@ The result of the asynchronous HTTP request created by `fetch()` comes under the
 
 ### Dealing with errors
 
-By nature, external HTTP requests are subject to errors: network failure, missing resource, etc. Handling these errors is done by adding a `catch()` method to the `fetch()` call. A basic level of error handling is to log the error message in the console.
+What happens if you mistype the file name? A server can send back a **404 Not Found** response. The browser still received a response, so the promise returned by `fetch()` fulfills. A network failure, on the other hand, causes the promise to reject.
+
+Check `response.ok` before reading the body. It is `true` for HTTP status codes from 200 through 299. Throwing an error inside the `then()` handler rejects the promise it returns, so the same `catch()` handler can report both kinds of failure.
 
 ```js
-fetch("http://non-existent-resource")
+fetch(
+  "https://raw.githubusercontent.com/thejsway/thejsway/master/resources/languages.txt"
+)
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.text();
+  })
+  .then(text => console.log(text))
   .catch(err => {
     console.error(err.message);
   });
 ```
 
-![Execution result](images/chapter21-02.png)
+Run the example once, then change `languages.txt` to `missing-file.txt`. If the server returns a 404, the console displays `HTTP 404` instead of the contents of the error page.
 
 ## Handling JSON data
 
@@ -168,7 +179,12 @@ Here's how to retrieve this file from its URL and display each movie title in th
 fetch(
   "https://raw.githubusercontent.com/bpesquet/thejsway/master/resources/movies.json"
 )
-  .then(response => response.json()) // Access and return response's JSON content
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+  })
   .then(movies => {
     // Iterate on the movie array
     movies.forEach(movie => {
@@ -189,16 +205,19 @@ The `json()` method of the HTTP `Response` object returns a promise that resolve
 
 * HTTP requests sent to a web server need to be **asynchronous** to prevent blocking the client application while waiting for the server's response.
 
-* The JavaScript `fetch()` method is replacing `XMLHttpRequest` as the go-to way of creating an asynchronous request. Its `then()` and `catch()` methods respectively handle the success and failure of the request.
+* `fetch()` returns a promise. A network failure rejects it. An HTTP error such as a 404 fulfills it with a `Response`, so check `response.ok` in the `then()` handler.
 
 ```js
 // Sends an asynchronous HTTP request to the target url
 fetch(url)
-  .then(() => {
-    // Code called in the future when the request ends successfully
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    // Read the response body here
   })
   .catch(() => {
-    // Code called in the future when an errors occurs during the request
+    // Handle a rejected request or an error thrown in the previous handler
   });
 ```
 
@@ -206,7 +225,7 @@ fetch(url)
 
 * JavaScript deals with JSON content with the `JSON.parse()` (to transform a JSON text into an object) and `JSON.stringify()` method (to do the opposite).
 
-* The result of a call to `fetch()` is an HTTP `Response` object. Its `text()` and `json()` methods are used to read content as plain text or JSON data. These two methods return a promise that resolves either as a string or as JSON.
+* The `text()` and `json()` methods of a `Response` return promises. The first yields a string and the second parses JSON into a JavaScript value.
 
 ## Coding time!
 
